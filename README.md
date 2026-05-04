@@ -309,9 +309,9 @@ Doppler Shift:        f_d = (2v·cos θ / c) × f₀
 
 5G cellular network simulation with multiple towers and mobile users.
 
-![5G Beamforming Mode](Beam%20Images/5G%20mode/5G_mode.png)
+![5G Beamforming Mode](Beam%20Images/5G%20mode/5G%20mode.png)
  
-![5G Tower Detail](Beam%20Images/5G%20mode/scenario_3.png)
+![5G Tower Detail](Beam%20Images/5G%20mode/scenario%203.png)
 
 **Key Features:**
 - ✅ **Massive MIMO** — Up to 256 elements per tower
