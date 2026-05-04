@@ -2,7 +2,7 @@
 
 > A real-time 2D simulator for **ultrasound imaging**, **5G beamforming**, and **radar detection** — built on unified phased array physics.
 
-![BEAMFORM Home](images/home.png)
+![BEAMFORM Home](Beam%20Images/Home%20page/home.png)
 
 ---
 
@@ -15,9 +15,9 @@
 - 📡 **5G Beamforming** — Multi-tower network with massive MIMO and handover logic
 - 🎯 **Radar** — Phased array radar with dynamic target tracking and PPI display
 
-![Application Modes](images/application_modes.png)
+![Application Modes](Beam%20Images/Home%20page/application%20modes.png)
 
-![Live Preview](images/live_preview.png)
+![Live Preview](Beam%20Images/Home%20page/stimulator.png)
 
 ---
 
@@ -134,7 +134,7 @@ beamform/
 
 Phased array theory with 3 synchronized interactive visualizations.
 
-![Generic Beamforming Mode](images/generic_mode.png)
+![Generic Beamforming Mode](Beam%20Images/Generic%20mode/Generic%20Mode.png)
 
 **Three Synchronized Views:**
 1. **2D Interference Field** (55% height) — Colored radiation field, main & sidelobes
@@ -176,7 +176,7 @@ Main Lobe Width:   BW₋₃dB ≈ 0.886λ / (d·N·cos(θ))
 
 Professional radar simulation with phased array and accurate physics modeling.
 
-![Radar Mode](images/radar_mode.png)
+![Radar Mode](Beam%20Images/Radar%20mode/Radar.png)
 
 **Key Features:**
 - ✅ **Dynamic Detection** — Detection probability linked to SNR
@@ -185,7 +185,7 @@ Professional radar simulation with phased array and accurate physics modeling.
 - ✅ **Noise Modeling** — False alarms at low SNR
 - ✅ **PPI Display** — Classic phosphor sweep with echo persistence
 
-![Radar Beam Analysis](images/radar_beam_analysis.png)
+![Radar Beam Analysis](Beam%20Images/Radar%20mode/Radar%20Beam%20Analysis.png)
 
 **Simulation Parameters:**
 
@@ -219,7 +219,7 @@ Effective Beam Width:  BW_eff = BW_base × Window_factor
 
 Medical ultrasound simulation with realistic tissue phantom (Shepp-Logan).
 
-![Ultrasound Mode](images/ultrasound_mode.png)
+![Ultrasound Mode](Beam%20Images/Ultrasound%20mode/ultrasound.png)
 
 **Scanning Modes:**
 
@@ -239,7 +239,7 @@ Displays echo amplitude vs depth along a single beam line — the simplest and f
 - Each peak corresponds to a tissue interface; peak height reflects impedance mismatch
 - Useful for measuring exact distances to structures (e.g. skull thickness, lesion depth)
 
-![A-Mode](images/amode.png)
+![A-Mode](Beam%20Images/Ultrasound%20mode/A%20mode.png)
 
 #### B-Mode (Brightness Mode)
 
@@ -251,11 +251,11 @@ Sweeps the beam across the full aperture to reconstruct a 2D grayscale cross-sec
 
 **Linear probe:**
 
-![B-Mode Linear Probe](images/bmode_linear.png)
+![B-Mode Linear Probe](Beam%20Images/Ultrasound%20mode/B%20mode%20of%20linear%20probe.png)
 
 **Curved probe:**
 
-![B-Mode Curved Probe](images/bmode_curved.png)
+![B-Mode Curved Probe](Beam%20Images/Ultrasound%20mode/B%20mode%20of%20curved%20probe.png)
 
 #### Doppler Mode
 
@@ -270,7 +270,7 @@ Doppler Shift: f_d = (2 · v · cos θ) / c × f₀
 ```
 Where `v` = blood velocity, `θ` = beam–vessel angle, `c` = 1540 m/s, `f₀` = probe frequency.
 
-![Doppler Mode](images/doppler_mode.png)
+![Doppler Mode](Beam%20Images/Ultrasound%20mode/doppler%20effect.png)
 
 **Shepp-Logan Phantom (Key Tissues):**
 
@@ -309,9 +309,9 @@ Doppler Shift:        f_d = (2v·cos θ / c) × f₀
 
 5G cellular network simulation with multiple towers and mobile users.
 
-![5G Beamforming Mode](images/fiveg_mode.png)
+![5G Beamforming Mode](Beam%20Images/5G_mode.png)
 
-![5G Tower Detail](images/fiveg_tower_detail.png)
+![5G Tower Detail](Beam%20Images/scenario_3.png)
 
 **Key Features:**
 - ✅ **Massive MIMO** — Up to 256 elements per tower
