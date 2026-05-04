@@ -352,13 +352,10 @@ The sidebar controls let you manage the full simulation layout:
 
 Clicking **"Analysis View"** opens a dedicated **Beam Analysis** modal for the selected tower. It provides four synchronized visualizations that together give a complete picture of the tower's radiation behavior:
 
-<<<<<<< HEAD
-![5G Analysis](Beam%20Images/5G%20mode/5G%20Analysis.png)
-=======
-![5G Analysis](Beam%20Images/5G%20mode/5GAnalysis%20.png)
->>>>>>> 7d9e33437bc7dc269118697a641e5f09d70fa43b
 
----
+![5G Analysis](Beam%20Images/5G%20mode/5G%20Analysis.png)
+
+
 
 ##### 🗺️ 2D Interference Map (Top Left)
 
