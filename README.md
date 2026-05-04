@@ -1,0 +1,431 @@
+# BEAMFORM — Multi-Domain Phased Array Simulator
+
+> A real-time 2D simulator for **ultrasound imaging**, **5G beamforming**, and **radar detection** — built on unified phased array physics.
+
+![BEAMFORM Home](images/home.png)
+
+---
+
+## 📋 Overview
+
+**BEAMFORM** is a multi-purpose simulator that combines advanced physics with interactive graphics for deep understanding of phased array systems across 4 specialized modes:
+
+- 🌊 **Generic Beamforming** — Interactive interference field, Cartesian & polar beam profiles
+- 🔊 **Ultrasound** — Medical ultrasound imaging with realistic Shepp-Logan phantom
+- 📡 **5G Beamforming** — Multi-tower network with massive MIMO and handover logic
+- 🎯 **Radar** — Phased array radar with dynamic target tracking and PPI display
+
+![Application Modes](images/application_modes.png)
+
+![Live Preview](images/live_preview.png)
+
+---
+
+## 🚀 Quick Start
+
+### Requirements
+- **Python** 3.8+
+- **Modern browser** (Chrome, Firefox, Edge)
+
+### Installation & Run
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Start the server
+python app.py
+
+# 3. Open browser
+# Navigate to: http://localhost:5000
+```
+
+---
+
+## 📁 Project Structure
+
+```
+beamform/
+├── app.py                      # Flask backend server
+├── requirements.txt
+├── data/
+│   └── scenarios.json          # Saved scenarios (auto-created)
+└── frontend/
+    ├── index.html              # Landing page
+    ├── simulator.html          # Main simulator UI
+    ├── sim.css                 # Unified styling
+    │
+    ├── app.js                  # Main application manager
+    ├── renderer.js             # 2D/3D rendering engine
+    ├── physics.js              # General physics engine
+    ├── system.js               # System management
+    │
+    ├── beamforming.js          # Core beamforming engine
+    ├── entities.js             # Data objects
+    │
+    ├── radar.js                # 🎯 Radar mode
+    ├── ultrasound.js           # 🔊 Ultrasound mode
+    ├── fiveg.js                # 📡 5G mode
+    │
+    ├── api-client.js           # HTTP client
+    └── scenarios.js            # Scenario manager
+```
+
+---
+
+## 🏗️ Architecture
+
+### Backend (Flask)
+```
+┌─────────────────────────────────────┐
+│  Flask Application (app.py)         │
+├─────────────────────────────────────┤
+│  • Static File Server               │
+│  • REST API (Scenarios + Physics)   │
+│  • CORS Middleware                  │
+│  • JSON Storage (data/scenarios.json)│
+└─────────────────────────────────────┘
+```
+
+### Frontend (JavaScript MVC)
+```
+┌──────────────────────────────────────────┐
+│         Application Layer (app.js)       │
+├──────────────────────────────────────────┤
+│  ┌─────────────┬──────────────┬────────┐ │
+│  │   Radar     │  Ultrasound  │  5G    │ │
+│  │  Simulator  │  Simulator   │  Sim   │ │
+│  └─────────────┴──────────────┴────────┘ │
+│           ↓ extends BaseSimulator        │
+├──────────────────────────────────────────┤
+│         Physics Layer (physics.js)       │
+│  • Beamforming Engine                    │
+│  • Wave Propagation                      │
+│  • Signal Processing                     │
+├──────────────────────────────────────────┤
+│       Rendering Layer (renderer.js)      │
+│  • Canvas 2D Drawing                     │
+│  • HeatMaps                              │
+│  • Real-time Visualization               │
+└──────────────────────────────────────────┘
+```
+
+---
+
+## 🔌 REST API Reference
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/scenarios` | List all saved scenarios |
+| `GET` | `/api/scenarios/<key>` | Get a specific scenario |
+| `POST` | `/api/scenarios` | Save a scenario |
+| `DELETE` | `/api/scenarios/<key>` | Delete a scenario |
+| `POST` | `/api/physics/beam-pattern` | Compute beam pattern (360 points) |
+| `POST` | `/api/physics/steering-delays` | Compute steering delays |
+| `POST` | `/api/physics/focusing-delays` | Compute focusing delays |
+| `GET` | `/api/physics/window` | Get apodization weights |
+
+---
+
+## 📡 Simulation Modes
+
+### 🌊 Generic Beamforming — `beamforming.js`
+
+Phased array theory with 3 synchronized interactive visualizations.
+
+![Generic Beamforming Mode](images/generic_mode.png)
+
+**Three Synchronized Views:**
+1. **2D Interference Field** (55% height) — Colored radiation field, main & sidelobes
+2. **Cartesian Beam Profile** (bottom left) — dB scale (-70 to 0), beamwidth readout
+3. **Polar Radiation Pattern** (bottom right) — Classic polar plot with circular lobes
+
+**Design Parameters:**
+
+| Parameter | Range | Description |
+|-----------|-------|-------------|
+| `numElements` | 2–256 | Number of elements |
+| `spacing` | 0.1–2.0 | Relative spacing (d/λ) |
+| `frequency` | 100 MHz–100 GHz | Operating frequency |
+| `steerAngle` | −90 to 90° | Beam steering angle |
+| `windowType` | none/hamming/hanning/blackman/kaiser | Apodization window |
+| `kaiserBeta` | 1–20 | Kaiser window parameter |
+
+**Key Equations:**
+```
+Wave Vector:       k = 2π/λ = 2πf/c
+Phase Progression: Δφ = k·d·sin(θ_steer)
+Field at Point:    E(r) = Σ wₙ · (A/√r) · cos(k·r - n·Δφ + φ₀)
+Main Lobe Width:   BW₋₃dB ≈ 0.886λ / (d·N·cos(θ))
+```
+
+**Available Windows:**
+
+| Window | SLL Suppression | Use Case |
+|--------|-----------------|----------|
+| **None** | 13 dB | Theoretical ideal |
+| **Hamming** | 43 dB | General purpose |
+| **Hanning** | 32 dB | General purpose |
+| **Blackman** | 58 dB | High performance |
+| **Kaiser** | 30–120 dB | Research / adjustable |
+
+---
+
+### 🎯 Radar Simulator — `radar.js`
+
+Professional radar simulation with phased array and accurate physics modeling.
+
+![Radar Mode](images/radar_mode.png)
+
+**Key Features:**
+- ✅ **Dynamic Detection** — Detection probability linked to SNR
+- ✅ **Smart Tracking** — Automatic target tracking mode
+- ✅ **Target Management** — Add / delete / drag targets with mouse
+- ✅ **Noise Modeling** — False alarms at low SNR
+- ✅ **PPI Display** — Classic phosphor sweep with echo persistence
+
+![Radar Beam Analysis](images/radar_beam_analysis.png)
+
+**Simulation Parameters:**
+
+| Parameter | Range | Description |
+|-----------|-------|-------------|
+| `numElements` | 1–128 | Array elements |
+| `frequency` | 1–100 GHz | Operating frequency (C/X/Ku band) |
+| `scanSpeed` | 0.1–2.0 rad/s | Rotation / steering speed |
+| `scanRange` | 50–500 m | Maximum scan range |
+| `beamWidthDeg` | 1–15° | Main lobe width |
+| `snr` | 0–1000 | Signal-to-Noise ratio |
+| `windowType` | none/hamming/hanning/blackman/kaiser | Apodization |
+| `trackingMode` | true/false | Enable auto-tracking |
+
+**Physics Equations:**
+```
+Detection Probability: P_det = (SNR/100)^1.8
+False Alarm Rate:      P_fa ∝ max(0, 40 - SNR)
+Effective Beam Width:  BW_eff = BW_base × Window_factor
+```
+
+**User Interaction:**
+- 🖱️ **Left-click scope** — Add target
+- 🖱️ **Drag** — Move target
+- ⌨️ **Delete** — Remove selected target
+- 🎛️ **Sliders** — Real-time parameter adjustment
+
+---
+
+### 🔊 Ultrasound Simulator — `ultrasound.js`
+
+Medical ultrasound simulation with realistic tissue phantom (Shepp-Logan).
+
+![Ultrasound Mode](images/ultrasound_mode.png)
+
+**Scanning Modes:**
+
+| Mode | Dimensions | FPS | Clinical Use |
+|------|-----------|-----|--------------|
+| **Beam** | Interference field | 60 | Teaching / visualization |
+| **A-Mode** | 1D | 60 | Quick distance measurement |
+| **B-Mode** | 2D | 10 | Full tissue cross-section |
+| **Doppler** | 2D + Time | 30 | Blood flow & vessels |
+
+#### A-Mode (Amplitude Mode)
+
+Displays echo amplitude vs depth along a single beam line — the simplest and fastest scan mode.
+
+- X-axis = depth (mm), Y-axis = echo amplitude (0–1)
+- Two traces rendered simultaneously: **RF signal** (raw) and **Log envelope** (processed)
+- Each peak corresponds to a tissue interface; peak height reflects impedance mismatch
+- Useful for measuring exact distances to structures (e.g. skull thickness, lesion depth)
+
+![A-Mode](images/amode.png)
+
+#### B-Mode (Brightness Mode)
+
+Sweeps the beam across the full aperture to reconstruct a 2D grayscale cross-section of the phantom.
+
+- Supports both **linear probe** (rectangular FOV) and **curved probe** (wide-angle sector)
+- Pixel brightness encodes echo intensity after attenuation correction
+- Rendered at ~10 FPS to allow real-time steering & focusing updates
+
+**Linear probe:**
+
+![B-Mode Linear Probe](images/bmode_linear.png)
+
+**Curved probe:**
+
+![B-Mode Curved Probe](images/bmode_curved.png)
+
+#### Doppler Mode
+
+Measures blood flow velocity using the frequency shift of the returning echo from the moving vessel.
+
+- Left panel: phantom view with beam steered toward the blood vessel (orange dot = sample gate)
+- Top right: **Doppler Power Spectrum** — frequency shift peak in kHz
+- Bottom right: **Pulsatile Waterfall** — scrolling time–frequency display at 60 BPM showing pulsatile cardiac rhythm
+
+```
+Doppler Shift: f_d = (2 · v · cos θ) / c × f₀
+```
+Where `v` = blood velocity, `θ` = beam–vessel angle, `c` = 1540 m/s, `f₀` = probe frequency.
+
+![Doppler Mode](images/doppler_mode.png)
+
+**Shepp-Logan Phantom (Key Tissues):**
+
+| Tissue | Impedance (MRayl) | Speed (m/s) | Notes |
+|--------|-------------------|-------------|-------|
+| **Skull** | 7.8 | 3500 | Strong reflector |
+| **Brain** | 1.62 | 1560 | Base tissue |
+| **Lesion** | 1.70 | 1570 | 🔴 Diagnostic indicator |
+| **Calcification** | 7.0 | 3000 | High reflectivity |
+| **Blood Vessel** | 1.61 | 1570 | Dynamic (Doppler) |
+
+**Focusing & Steering Parameters:**
+
+| Parameter | Range | Description |
+|-----------|-------|-------------|
+| `numElements` | 1–64 | Probe elements |
+| `frequency` | 2–15 MHz | Operating frequency |
+| `spacing` | 0.5–3.0 mm | Element pitch |
+| `arrayType` | linear / curved | Probe geometry |
+| `steerAngle` | −60 to 60° | Lateral steering |
+| `focalDepth` | 1–500 mm | Dynamic focal depth |
+| `apodization` | none/hanning/hamming/kaiser | Window function |
+| `bloodVelocity` | 0–2 m/s | Blood flow speed (Doppler) |
+
+**Acoustic Physics:**
+```
+Impedance:            Z = ρ × c
+Reflection:           R = (Z₂ - Z₁) / (Z₂ + Z₁)
+Attenuation:          A(f,d) = e^(-2αfd)
+Doppler Shift:        f_d = (2v·cos θ / c) × f₀
+```
+
+---
+
+### 📡 5G Beamforming Simulator — `fiveg.js`
+
+5G cellular network simulation with multiple towers and mobile users.
+
+![5G Beamforming Mode](images/fiveg_mode.png)
+
+![5G Tower Detail](images/fiveg_tower_detail.png)
+
+**Key Features:**
+- ✅ **Massive MIMO** — Up to 256 elements per tower
+- ✅ **Beam Steering** — Per-user efficient steering
+- ✅ **Handover Logic** — Smart tower switching with hysteresis
+- ✅ **Coverage Maps** — Real-time signal quality visualization
+- ✅ **mmWave** — 28–39 GHz simulation
+
+**Tower Parameters:**
+
+| Parameter | Range | Description |
+|-----------|-------|-------------|
+| `numElements` | 4–256 | MIMO array size |
+| `frequency` | 10–100 GHz | Operating frequency |
+| `range` | 50–1000 m | Maximum coverage range |
+| `snr` | 0–1000 | Signal quality |
+
+**Signal Model:**
+```
+Signal Quality:      Q(d) = (1 - d/R) × SNR_factor × Steering_gain
+Handover Threshold:  Th = (1 - SNR_normalized) × 0.6
+```
+
+**UI Interaction:**
+- 🖱️ **Add Tower** — Press "Add Tower" then click map
+- 🖱️ **Add User** — Press "Add User" then click map
+- 🖱️ **Move Objects** — Drag towers or users
+- 🗑️ **Delete** — Press Delete on selected object
+
+---
+
+## 🔧 Shared Parameters Across All Modes
+
+```javascript
+// Array Configuration
+numElements    // Number of elements (1–256)
+spacing        // d/λ relative spacing
+frequency      // Hz (actual frequency)
+arrayType      // 'linear' | 'curved' (ultrasound only)
+
+// Signal Processing
+windowType     // Apodization: none/hamming/hanning/blackman/kaiser
+kaiserBeta     // Kaiser parameter (1–20)
+steerAngle     // Steering angle (°)
+phase          // Global phase offset (°)
+amplitude      // Gain (0–1)
+
+// Performance
+snr            // Signal-to-noise ratio (0–1000)
+txPower        // Transmit power (dBm)
+range          // Maximum range (meters)
+```
+
+---
+
+## 💾 Scenario System
+
+Save and restore complete configurations via the UI or API.
+
+**Storage:** `data/scenarios.json` (auto-created)
+
+**Example structure:**
+```json
+{
+  "radar_urban": {
+    "mode": "radar",
+    "name": "Urban Scan",
+    "params": {
+      "numElements": 32,
+      "frequency": 9e9,
+      "scanSpeed": 0.8,
+      "snr": 100,
+      "trackingMode": true
+    }
+  },
+  "ultrasound_cardiac": {
+    "mode": "ultrasound",
+    "name": "Cardiac Imaging",
+    "params": {
+      "arrayType": "curved",
+      "frequency": 3.5e6,
+      "focalDepth": 80,
+      "snr": 60
+    }
+  }
+}
+```
+
+---
+
+## 🎮 Advanced Usage Tips
+
+**Generic Beamforming:**
+- Start with `spacing = 0.5` as baseline
+- Hamming window is a safe default
+- Watch polar and Cartesian together for full understanding
+
+**Radar:**
+- Set `SNR ≥ 100` for reliable detection
+- Enable Tracking Mode for moving targets
+- Lower SNR → more false alarms (realistic noise)
+
+**Ultrasound:**
+- Use 3–5 MHz for deep tissue imaging
+- Set `focalDepth` to half the distance to target
+- Kaiser apodization for highest precision
+
+**5G:**
+- Place towers in equilateral triangle for uniform coverage
+- Use 28–39 GHz for mmWave simulation
+- 256 elements gives very sharp beam steering
+
+---
+
+## 📄 License
+
+This project is open source.
