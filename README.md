@@ -21,27 +21,6 @@
 
 ---
 
-## 🚀 Quick Start
-
-### Requirements
-- **Python** 3.8+
-- **Modern browser** (Chrome, Firefox, Edge)
-
-### Installation & Run
-
-```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Start the server
-python app.py
-
-# 3. Open browser
-# Navigate to: http://localhost:5000
-```
-
----
-
 ## 📁 Project Structure
 
 ```
@@ -69,45 +48,6 @@ beamform/
     │
     ├── api-client.js           # HTTP client
     └── scenarios.js            # Scenario manager
-```
-
----
-
-## 🏗️ Architecture
-
-### Backend (Flask)
-```
-┌─────────────────────────────────────┐
-│  Flask Application (app.py)         │
-├─────────────────────────────────────┤
-│  • Static File Server               │
-│  • REST API (Scenarios + Physics)   │
-│  • CORS Middleware                  │
-│  • JSON Storage (data/scenarios.json)│
-└─────────────────────────────────────┘
-```
-
-### Frontend (JavaScript MVC)
-```
-┌──────────────────────────────────────────┐
-│         Application Layer (app.js)       │
-├──────────────────────────────────────────┤
-│  ┌─────────────┬──────────────┬────────┐ │
-│  │   Radar     │  Ultrasound  │  5G    │ │
-│  │  Simulator  │  Simulator   │  Sim   │ │
-│  └─────────────┴──────────────┴────────┘ │
-│           ↓ extends BaseSimulator        │
-├──────────────────────────────────────────┤
-│         Physics Layer (physics.js)       │
-│  • Beamforming Engine                    │
-│  • Wave Propagation                      │
-│  • Signal Processing                     │
-├──────────────────────────────────────────┤
-│       Rendering Layer (renderer.js)      │
-│  • Canvas 2D Drawing                     │
-│  • HeatMaps                              │
-│  • Real-time Visualization               │
-└──────────────────────────────────────────┘
 ```
 
 ---
@@ -170,13 +110,23 @@ Main Lobe Width:   BW₋₃dB ≈ 0.886λ / (d·N·cos(θ))
 | **Blackman** | 58 dB | High performance |
 | **Kaiser** | 30–120 dB | Research / adjustable |
 
+**Window Comparison — Same Array (N=99, f=2.7 GHz):**
+
+| Rect (No Window) | Hamming |
+|:---:|:---:|
+| ![Rect](Beam%20Images/Generic%20mode/Rect.png) | ![Hamming](Beam%20Images/Generic%20mode/Hamm.png) |
+| **Hanning** | **Blackman** |
+| ![Hanning](Beam%20Images/Generic%20mode/Hann.png) | ![Blackman](Beam%20Images/Generic%20mode/black.png) |
+
+**Kaiser (β = 6.0) — Tradeoff between Rect and Blackman:**
+
+![Kaiser](Beam%20Images/Generic%20mode/kaiser.png)
+
 ---
 
 ### 🎯 Radar Simulator — `radar.js`
 
 Professional radar simulation with phased array and accurate physics modeling.
-
-![Radar Mode](Beam%20Images/Radar%20mode/Radar.png)
 
 **Key Features:**
 - ✅ **Dynamic Detection** — Detection probability linked to SNR
@@ -184,6 +134,12 @@ Professional radar simulation with phased array and accurate physics modeling.
 - ✅ **Target Management** — Add / delete / drag targets with mouse
 - ✅ **Noise Modeling** — False alarms at low SNR
 - ✅ **PPI Display** — Classic phosphor sweep with echo persistence
+
+![Radar Mode](Beam%20Images/Radar%20mode/Radar.png)
+
+**Tracking Mode** — beam locks onto a selected target and follows it continuously instead of full 360° scan:
+
+![Track in Radar](Beam%20Images/Radar%20mode/Track%20in%20radar.png)
 
 ![Radar Beam Analysis](Beam%20Images/Radar%20mode/Radar%20Beam%20Analysis.png)
 
@@ -220,6 +176,25 @@ Effective Beam Width:  BW_eff = BW_base × Window_factor
 Medical ultrasound simulation with realistic tissue phantom (Shepp-Logan).
 
 ![Ultrasound Mode](Beam%20Images/Ultrasound%20mode/ultrasound.png)
+
+#### Interference Field (Beam Mode)
+
+The **Beam mode** renders the raw acoustic interference field produced by the phased array probe in real time. This is the foundational view that shows exactly how the wavefronts from each element combine:
+
+- **Constructive interference** along the steering direction forms the main lobe — a bright focused beam
+- **Destructive interference** on either side creates the characteristic dark nulls between sidelobes
+- The **focal point** (orange dot) marks where all element delays converge — maximum pressure concentration
+- Dragging the canvas steers the beam laterally; the focal depth slider moves the convergence point axially
+
+![Phantom and Probe](Beam%20Images/Ultrasound%20mode/phantom%20and%20probe.png)
+
+The interference pattern is computed element-by-element using:
+```
+Pressure at point P:  p(P) = Σ wₙ · (1/√r_n) · cos(k·r_n - ω·τ_n)
+Steering delay:       τ_n = (n·d·sin θ) / c
+Focusing delay:       τ_n = (max(dist) - dist_n) / c
+```
+Where `wₙ` = apodization weight, `r_n` = distance from element n to point P, `τ_n` = applied time delay.
 
 **Scanning Modes:**
 
@@ -309,15 +284,9 @@ Doppler Shift:        f_d = (2v·cos θ / c) × f₀
 
 5G cellular network simulation with multiple towers and mobile users.
 
-<<<<<<< HEAD
-![5G Beamforming Mode](Beam%20Images/5G%20mode/5G_mode.png)
-
-![5G Tower Detail](Beam%20Images/5G%20mode/scenario_3.png)
-=======
 ![5G Beamforming Mode](Beam%20Images/5G%20mode/5G%20mode.png)
- 
+
 ![5G Tower Detail](Beam%20Images/5G%20mode/scenario%203.png)
->>>>>>> 1122d806ab000b0f9f9b434c571d8cfcef7f7096
 
 **Key Features:**
 - ✅ **Massive MIMO** — Up to 256 elements per tower
@@ -346,6 +315,73 @@ Handover Threshold:  Th = (1 - SNR_normalized) × 0.6
 - 🖱️ **Add User** — Press "Add User" then click map
 - 🖱️ **Move Objects** — Drag towers or users
 - 🗑️ **Delete** — Press Delete on selected object
+
+---
+
+#### 🗼 Tower Control Panel
+
+Each tower is independently configurable. Click any tower to open its control panel:
+
+![Tower Control](Beam%20Images/5G%20mode/tower%20control.png)
+
+| Parameter | Description |
+|-----------|-------------|
+| **Antenna Elements** | Number of MIMO elements — more elements = narrower, sharper beam |
+| **Frequency** | Operating frequency; coverage range scales inversely with frequency |
+| **SNR** | Signal quality budget for this tower |
+| **Coverage Range** | Maximum radius the tower serves |
+| **Apodization Window** | None / Hanning / Hamming / Blackman — controls beam sidelobe suppression |
+
+---
+
+#### 👤 User Controls & Display Options
+
+![User Control](Beam%20Images/5G%20mode/user%20control%20.png)
+
+The sidebar controls let you manage the full simulation layout:
+
+- **Add Tower (T)** / **Add User (U)** — keyboard shortcuts for fast placement
+- **Remove Selected (Shift+Click)** — remove any tower or user
+- **Move Selected User** — D-pad for precise user repositioning
+- **Display toggles** — Show/hide Beams, Coverage Area, Antenna Elements, Tower Info Boxes
+- **Analysis View** — opens the per-tower beam analysis panel (see below)
+
+---
+
+#### 📊 5G Analysis View
+
+The Analysis View shows a real-time breakdown of each tower's beam steering and per-user signal metrics:
+
+![5G Tower Analysis](Beam%20Images/5G%20mode/scenario%203.png)
+
+Each tower's info panel displays:
+
+| Field | Description |
+|-------|-------------|
+| **θ (angle)** | Current beam steering angle toward the user (degrees) |
+| **Δφ (phase step)** | Inter-element phase increment applied (radians) |
+| **SNR** | Effective signal-to-noise ratio at the user location |
+| **Sig %** | Signal strength as a percentage of maximum |
+| **Bar indicator** | Visual signal quality bar — green = strong, red = weak |
+
+In the example above (Tower 1, 16 GHz, 60 elements):
+- **U1** steered to 140.9°, SNR = 334, Signal = 33%
+- **U2** steered to 90.0°, SNR = 387, Signal = 39% ← strongest beam
+- **U3** steered to 36.1°, SNR = 370, Signal = 37%
+
+The tower simultaneously maintains **3 independent beams**, each steered to a different user with its own phase progression — this is the core of **Massive MIMO** spatial multiplexing.
+
+---
+
+#### 📋 Predefined Scenarios
+
+![5G Scenarios](Beam%20Images/5G%20mode/5G%20scenarios.png)
+
+| Scenario | Description |
+|----------|-------------|
+| **Urban Dense Deployment** | Three towers with overlapping coverage — models a dense city block with handover zones |
+| **Single Tower Multi-User** | One base station steering multiple simultaneous beams — demonstrates spatial multiplexing |
+| **Handover Scenario** | Two towers at coverage boundary — user crosses from one cell to another triggering handover logic |
 
 ---
 
@@ -404,6 +440,66 @@ Save and restore complete configurations via the UI or API.
     }
   }
 }
+```
+
+---
+
+## 🚀 Quick Start
+
+### Requirements
+- **Python** 3.8+
+- **Modern browser** (Chrome, Firefox, Edge)
+
+### Installation & Run
+
+```bash
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Start the server
+python app.py
+
+# 3. Open browser
+# Navigate to: http://localhost:5000
+```
+
+---
+
+## 🏗️ Architecture
+
+### Backend (Flask)
+```
+┌─────────────────────────────────────┐
+│  Flask Application (app.py)         │
+├─────────────────────────────────────┤
+│  • Static File Server               │
+│  • REST API (Scenarios + Physics)   │
+│  • CORS Middleware                  │
+│  • JSON Storage (data/scenarios.json)│
+└─────────────────────────────────────┘
+```
+
+### Frontend (JavaScript MVC)
+```
+┌──────────────────────────────────────────┐
+│         Application Layer (app.js)       │
+├──────────────────────────────────────────┤
+│  ┌─────────────┬──────────────┬────────┐ │
+│  │   Radar     │  Ultrasound  │  5G    │ │
+│  │  Simulator  │  Simulator   │  Sim   │ │
+│  └─────────────┴──────────────┴────────┘ │
+│           ↓ extends BaseSimulator        │
+├──────────────────────────────────────────┤
+│         Physics Layer (physics.js)       │
+│  • Beamforming Engine                    │
+│  • Wave Propagation                      │
+│  • Signal Processing                     │
+├──────────────────────────────────────────┤
+│       Rendering Layer (renderer.js)      │
+│  • Canvas 2D Drawing                     │
+│  • HeatMaps                              │
+│  • Real-time Visualization               │
+└──────────────────────────────────────────┘
 ```
 
 ---
