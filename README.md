@@ -348,13 +348,76 @@ The sidebar controls let you manage the full simulation layout:
 
 ---
 
-#### 📊 5G Analysis View
+#### 📊 5G Analysis View — Beam Analysis Panel
 
-The Analysis View shows a real-time breakdown of each tower's beam steering and per-user signal metrics:
+Clicking **"Analysis View"** opens a dedicated **Beam Analysis** modal for the selected tower. It provides four synchronized visualizations that together give a complete picture of the tower's radiation behavior:
 
-![5G Tower Analysis](Beam%20Images/5G%20mode/scenario%203.png)
+![5G Analysis](Beam%20Images/5G%20mode/5G%20Analysis.png)
 
-Each tower's info panel displays:
+---
+
+##### 🗺️ 2D Interference Map (Top Left)
+
+A top-down spatial heatmap showing the full interference field radiated from the tower across the coverage area.
+
+- **Cyan/white regions** — constructive interference zones where signal adds up coherently (main lobe + sidelobes)
+- **Dark regions** — destructive interference nulls where signals cancel out
+- The **yellow dot** marks the tower position (phase center of the array)
+- The **red dot** marks the steered user location — the beam is maximally focused toward it
+- The circular boundary represents the tower's configured **coverage range**
+- The fan-shaped bright wedge pointing toward the user is the **main beam**; the narrower faint lines on either side are **sidelobes**
+
+> This view shows *where* the energy goes in 2D space — useful for spotting interference hotspots and null zones.
+
+---
+
+##### 📡 Beam Profile — Polar Pattern (Top Right)
+
+A polar (rose) diagram showing radiated gain as a function of angle, from −90° to +90°.
+
+- The **sharp central peak** (at 0° axis) represents the **main lobe** — the direction of maximum gain where the beam is steered
+- The **symmetric side wings** are **sidelobes** — lower-amplitude secondary radiation that cannot be fully eliminated
+- The plot uses a **linear amplitude scale** (not dB), so the main lobe is visually dominant
+- **Beamwidth** is annotated (e.g., `BW 6.3°`) — the angular width between the −3 dB half-power points
+- The pattern is rendered in **cyan** against a dark polar grid for clarity
+
+> A narrow beamwidth means higher spatial selectivity — the tower can precisely target a user while minimizing interference to neighbors.
+
+---
+
+##### 📈 Array Factor vs Angle — AF Plot (Bottom Left)
+
+A Cartesian line chart plotting the **Array Factor (AF)** — the normalized beamforming gain — as a continuous function of steering angle from −90° to +90°.
+
+- **Y-axis**: Amplitude from 0% to 100% (normalized to peak = 1)
+- **X-axis**: Angle in degrees
+- The **tall central spike** is the main lobe peak, reaching 100% at the steered direction (dashed line)
+- The **oscillating ripples** on both sides are sidelobes — their number and amplitude depend on the element count and apodization window
+- More antenna elements → narrower spike, lower sidelobes
+- A dashed vertical line marks the exact **steering angle** for quick reference
+
+> This is the most precise view for reading exact beamwidth and sidelobe levels (SLL) numerically.
+
+---
+
+##### 🌈 Field Map — Constructive/Destructive Heatmap (Bottom Right)
+
+A fan-shaped 2D false-color map showing the signed interference pattern — distinguishing constructive from destructive zones with a diverging color scale.
+
+- **Blue/cyan tones** — constructive interference (signals add, field is positive)
+- **Orange/amber tones** — destructive interference (signals cancel, field is negative)
+- **White** — transition zone near zero crossing
+- The radiating fan shape traces the beam from the tower outward across the coverage sector
+- Individual antenna element positions are shown as **white dots** along the bottom arc
+- The bright central white streak is the **main lobe axis**; the alternating color bands on either side are successive sidelobe peaks and nulls
+
+> Unlike the interference map, this view encodes **phase sign** — it reveals the full wave structure of the field, not just amplitude intensity.
+
+---
+
+##### 📋 Per-User Signal Table
+
+Below the header, each active user connected to this tower is listed with real-time metrics:
 
 | Field | Description |
 |-------|-------------|
@@ -364,12 +427,7 @@ Each tower's info panel displays:
 | **Sig %** | Signal strength as a percentage of maximum |
 | **Bar indicator** | Visual signal quality bar — green = strong, red = weak |
 
-In the example above (Tower 1, 16 GHz, 60 elements):
-- **U1** steered to 140.9°, SNR = 334, Signal = 33%
-- **U2** steered to 90.0°, SNR = 387, Signal = 39% ← strongest beam
-- **U3** steered to 36.1°, SNR = 370, Signal = 37%
-
-The tower simultaneously maintains **3 independent beams**, each steered to a different user with its own phase progression — this is the core of **Massive MIMO** spatial multiplexing.
+The tower simultaneously maintains **independent beams** for each user, each with its own steering angle and phase progression — this is the core of **Massive MIMO** spatial multiplexing.
 
 ---
 
