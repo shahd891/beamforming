@@ -186,7 +186,7 @@ The **Beam mode** renders the raw acoustic interference field produced by the ph
 - The **focal point** (orange dot) marks where all element delays converge — maximum pressure concentration
 - Dragging the canvas steers the beam laterally; the focal depth slider moves the convergence point axially
 
-![Phantom and Probe](Beam%20Images/Ultrasound%20mode/phantom%20and%20probe.png)
+![interference](Beam%20Images/Ultrasound%20mode/interference.png)
 
 The interference pattern is computed element-by-element using:
 ```
@@ -352,7 +352,11 @@ The sidebar controls let you manage the full simulation layout:
 
 Clicking **"Analysis View"** opens a dedicated **Beam Analysis** modal for the selected tower. It provides four synchronized visualizations that together give a complete picture of the tower's radiation behavior:
 
+<<<<<<< HEAD
 ![5G Analysis](Beam%20Images/5G%20mode/5G%20Analysis.png)
+=======
+![5G Analysis](Beam%20Images/5G%20mode/5GAnalysis%20.png)
+>>>>>>> 7d9e33437bc7dc269118697a641e5f09d70fa43b
 
 ---
 
