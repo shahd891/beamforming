@@ -352,7 +352,7 @@ The sidebar controls let you manage the full simulation layout:
 
 The Analysis View shows a real-time breakdown of each tower's beam steering and per-user signal metrics:
 
-![5G Analysis](Beam%20Images/5G%20mode/5G%20Analysis%20.png)
+![5G Analysis](Beam%20Images/5G%20mode/5GAnalysis%20.png)
 
 Each tower's info panel displays:
 
